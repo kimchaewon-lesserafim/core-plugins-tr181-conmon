@@ -1,0 +1,10 @@
+.vscode/*
+**/openwrt/*
+**/output/*
+**/run_test
+**/a.out
+**/core
+*.so
+*.swp
+*.out
+odl/tr181-conmon_caps.odl

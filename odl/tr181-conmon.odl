@@ -1,0 +1,48 @@
+#include "mod_sahtrace.odl";
+#include "mod_apparmor.odl";
+#include "global_variables.odl";
+
+%config {
+    name = "tr181-conmon";
+    dm-eventing-enabled = true;
+
+    // main files
+    definition_file = "${name}_definition.odl";
+
+    storage-path = "${rw_data_path}/${name}/";
+    %global odl = {
+        dm-save = true,
+        dm-save-on-changed = true,
+        dm-save-delay = 1000,
+        dm-defaults = "defaults.d/",
+        directory = "${storage-path}/odl"
+    };
+
+    // Other options
+    %global module-client-dir = "/usr/lib/amx/${name}/modules";
+
+    // SAHTRACE
+    sahtrace = {
+        type = "syslog",
+        level = "${default_log_level}"
+    };
+    trace-zones = {
+        conmon = "${default_trace_zone_level}",
+        libdiscoping = "${default_trace_zone_level}",
+        mod-discoping = "${default_trace_zone_level}"
+    };
+
+}
+
+requires "Users.User.";
+
+import "mod-dmext.so" as "dmext";
+import "${name}.so" as "${name}";
+
+include "${definition_file}";
+#include "${name}_caps.odl";
+
+%define {
+    entry-point dmext.dmext_main;
+    entry-point tr181-conmon.conmon_main;
+}

@@ -1,0 +1,14 @@
+%config {
+    %global odl = {
+        dm-defaults = "../common/mock_defaults.odl"
+    };
+
+    module-client-dir = "modules/";
+
+    import-dirs = [
+        "/usr/lib/amx/modules",
+        "/usr/local/lib/amx/modules"
+    ];
+}
+
+import "mod-dmext.so" as "dmext";

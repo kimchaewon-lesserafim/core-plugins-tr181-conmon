@@ -1,0 +1,40 @@
+%define {
+    /**
+     * Connection Monitor.
+     * @version 1.0
+     * type object
+     */
+    %persistent object ConMon {
+
+        /**
+         * Enables or disables the connection monitor.
+         * @version V1.0
+         * type boolean
+         */
+        %persistent bool Enable = true;
+
+        /**
+         * The current operational state of the monitor. Enumeration of:
+         *  - Enabled
+         *  - Disabled
+         *  - Error
+         * @version V1.0
+         * type string
+         */
+        %read-only string Status {
+            default "Enabled";
+            on action validate call check_enum
+                [ "Enabled", "Disabled", "Error" ];
+        }
+    }
+}
+
+include "tr181-conmon-entry.odl";
+
+%populate {
+    on event "dm:instance-added" call conmon_entry_added
+        filter 'path matches "^ConMon\.Entry\.$"';
+
+    on event "dm:object-changed" call conmon_entry_enable_changed
+        filter 'path matches "ConMon\.Entry\.[0-9]+\.$" && contains("parameters.Enable")';
+}

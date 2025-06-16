@@ -1,0 +1,9 @@
+Source: tr181-conmon
+Section: devel
+Priority: optional
+Maintainer: SoftAtHome <support.opensource@softathome.com>
+
+Package: tr181-conmon
+Architecture: amd64
+Depends: ${shlibs:Depends}
+Description: Plugin for connection monitoring

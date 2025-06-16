@@ -1,0 +1,114 @@
+tr181-conmon (0.6.3) unstable; urgency=medium
+
+  * Issue: HOP-10147 - Write readme for internal conmon
+
+ -- SAH bot <sahbot@softathome.com>  Wed, 18 Jun 2025 06:26:14 +0000
+
+tr181-conmon (0.6.2) unstable; urgency=medium
+
+  * Issue: HOP-8335 - [neighbordisco] problem in backoff time for NS messages
+  * Issue: HOP-8338 - [neighbordisco] problem in retry algo when failure
+
+ -- SAH bot <sahbot@softathome.com>  Fri, 23 May 2025 14:27:46 +0000
+
+tr181-conmon (0.6.1) unstable; urgency=medium
+
+  * Issue: HOP-9344 - [tr181-conmon] empty Type should not be allowed
+
+ -- SAH bot <sahbot@softathome.com>  Thu, 22 May 2025 10:50:32 +0000
+
+tr181-conmon (0.6.0) unstable; urgency=medium
+
+  * Issue: HOP-9259 [Plugin][tr181-device] Jenkins tests are failing with prefix changes done
+
+ -- SAH bot <sahbot@softathome.com>  Mon, 31 Mar 2025 09:47:48 +0000
+
+tr181-conmon (0.5.1) unstable; urgency=medium
+
+  * Issue: HOP-9224 [INTERNAL] [Plugin][tr181-conmon] Jenkins tests are failing with prefix changes done
+
+ -- SAH bot <sahbot@softathome.com>  Thu, 27 Mar 2025 11:42:14 +0000
+
+tr181-conmon (0.5.0) unstable; urgency=medium
+
+  * Issue: HOP-8989 [INTERNAL] [Plugin][tr181-conmon] Replace prefix X_PRPL-COM by X_PRLPWARE-COM within global variable call
+
+ -- SAH bot <sahbot@softathome.com>  Fri, 21 Mar 2025 09:20:46 +0000
+
+tr181-conmon (0.4.6) unstable; urgency=medium
+
+  * Issue: HOP-6587 [Security][AppArmor] Apparmor must be available on PRPL builds
+  * Issue: HOP-7568 [TR181 ConMon] Wrong cast used on data in netmodel queries
+
+ -- SAH bot <sahbot@softathome.com>  Fri, 04 Oct 2024 15:02:55 +0000
+
+tr181-conmon (0.4.6) unstable; urgency=medium
+
+  * Issue: HOP-6587 [Security][AppArmor] Apparmor must be available on PRPL builds
+
+ -- SAH bot <sahbot@softathome.com>  Tue, 10 Sep 2024 07:22:39 +0000
+
+tr181-conmon (0.4.5) unstable; urgency=medium
+
+  * Issue: HOP-4680 - [amx] Failing to restart processes with init scripts
+
+ -- SAH bot <sahbot@softathome.com>  Mon, 29 Jul 2024 06:09:04 +0000
+
+tr181-conmon (0.4.4) unstable; urgency=medium
+
+
+ -- SAH bot <sahbot@softathome.com>  Mon, 08 Jul 2024 07:10:08 +0000
+
+tr181-conmon (0.4.3) unstable; urgency=medium
+
+  * Issue: HOP-6586 amx plugin should not run as root user
+
+ -- SAH bot <sahbot@softathome.com>  Fri, 21 Jun 2024 08:44:20 +0000
+
+tr181-conmon (0.4.2) unstable; urgency=medium
+
+  * Issue: HOP-6658 Sevice mapping vendor prefix
+
+ -- SAH bot <sahbot@softathome.com>  Fri, 24 May 2024 12:35:34 +0000
+
+tr181-conmon (0.4.1) unstable; urgency=medium
+
+  * Issue: HOP-6338 Make amxb timeouts configurable
+
+ -- SAH bot <sahbot@softathome.com>  Wed, 10 Apr 2024 10:04:31 +0000
+
+tr181-conmon (0.4.0) unstable; urgency=medium
+
+  * Issue: HOP-5396 Add tr181-device proxy odl files to components
+
+ -- SAH bot <sahbot@softathome.com>  Mon, 05 Feb 2024 16:22:45 +0000
+
+tr181-conmon (0.3.0) unstable; urgency=medium
+
+  * Issue: HOP-5396 Add tr181-device proxy odl files to components
+
+ -- SAH bot <sahbot@softathome.com>  Wed, 17 Jan 2024 09:34:24 +0000
+
+tr181-conmon (0.2.1) unstable; urgency=medium
+
+  * Issue: HOP-4560  All applications using sahtrace logs should use default log levels
+
+ -- SAH bot <sahbot@softathome.com>  Fri, 13 Oct 2023 14:12:03 +0000
+
+tr181-conmon (0.2.0) unstable; urgency=medium
+
+  * Issue: HOP-3900  [amx][conmon] ConMon must support arp(ipv4) and icmpv6(ipv6)
+
+ -- SAH bot <sahbot@softathome.com>  Wed, 04 Oct 2023 08:17:02 +0000
+
+tr181-conmon (0.1.0) unstable; urgency=medium
+
+  * Issue: HOP-2639 [amx][conmon] ConMon must be available as a prpl plugin
+
+ -- SAH bot <sahbot@softathome.com>  Mon, 24 Jul 2023 15:43:52 +0000
+
+tr181-conmon (0.0.0) unstable; urgency=medium
+
+  * Initial release
+
+ -- SoftAtHome <support.opensource@softathome.com>  Tue, 27 Jun 2023 14:44:17 +0100
