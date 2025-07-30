@@ -192,7 +192,7 @@ exit:
 static void update_wan_ip(active_discoping_t* entry, const char* wan_ip) {
     when_null(wan_ip, exit);
     if(entry->wan_ip != NULL) {
-        when_false(strcmp(entry->wan_ip, wan_ip) == 0, exit);
+        when_true(strcmp(entry->wan_ip, wan_ip) == 0, exit);
     }
 
     free(entry->wan_ip);
