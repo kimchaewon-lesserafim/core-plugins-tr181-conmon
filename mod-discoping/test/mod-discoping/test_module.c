@@ -321,6 +321,7 @@ void test_start_arp(UNUSED void** state) {
     active_discoping_t* entry = NULL;
     uint32_t ip_version = 4;
     int i = 0;
+    amxc_var_t* value = NULL;
 
     amxc_var_init(&data);
 
@@ -391,6 +392,16 @@ void test_start_arp(UNUSED void** state) {
     assert_int_equal(entry->retry_current, 0);
 
     arp_fails = false;
+
+    // verify current wan ip
+    assert_string_equal(entry->wan_ip, "192.168.1.1");
+    // update data->wan_ip
+    value = GET_ARG(&data, "wan_ip");
+    amxc_var_set(cstring_t, value, "192.168.42.1");
+    // update config
+    update_config(NULL, &data, NULL);
+    // verify new wan_ip
+    assert_string_equal(entry->wan_ip, "192.168.42.1");
 
     amxc_var_clean(&data);
 }
