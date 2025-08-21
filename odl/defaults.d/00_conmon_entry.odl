@@ -1,0 +1,15 @@
+%populate {
+    object ConMon.Entry {
+        instance add ("wan") {
+            parameter Enable = true;
+            parameter Interface = "Device.Logical.Interface.1.";
+            parameter Type = "ARP";
+        }
+
+        instance add ("wan6") {
+            parameter Enable = false;
+            parameter Interface = "Device.Logical.Interface.1.";
+            parameter Type = "ND";
+        }
+    }
+}

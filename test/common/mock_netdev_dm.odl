@@ -1,0 +1,20 @@
+object NetDev {
+    object Link[] {
+        %unique %key string Alias;
+        string Name;
+        string State="unknown";
+        int32 Index;
+        string LLAddress;
+    }
+}
+
+%populate {
+    object NetDev.Link {
+        instance add("eth0") {
+            parameter Name="eth0";
+            parameter State="up";
+            parameter Index=1;
+            parameter LLAddress="12:ab:d8:59:72:35";
+        }
+    }
+}

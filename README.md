@@ -1,93 +1,245 @@
 # tr181-conmon
 
+![Conmon logo](doc/img/conmon_overview.png)
 
+## Introduction
+`tr181-conmon` is a plugin design to monitor the DHCP connection state of the given interfaces.
 
-## Getting started
+## Architecture
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
+The global architecture consists of the `tr181-conmon` plugin, which open various netmodel queries to get information about the netorwk interfaces (interface state, dhcp state, WAN IP, DHCP valid route). The plugin implements the `mod-discoping` module that periodically sends ARP/NS messages and restart the DHCP client if needed.
 
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
+### Components
 
-## Add your files
+1. **tr181-conmon**:
+    - Opens netmodel queries to listen on the interface status, interface IP, DHCPvX status, and DHCPvX default route.
+        - For IPv4: Default route provided by DHCPv4 (option 3) is monitored
+        - For IPv6: Default route provided by Router Advertisement is monitored
+    - Manages and updates the datamodel 
+    - Communicates the configuration change to the `mod-discoping` module.
 
-- [ ] [Create](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#create-a-file) or [upload](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#upload-a-file) files
-- [ ] [Add files using the command line](https://docs.gitlab.com/topics/git/add_files/#add-files-to-a-git-repository) or push an existing Git repository with the following command:
+2. **mod-discoping**:
+    - Periodically sends ARP (for IPv4) and Neignbor Sollicitation (for IPv6) heartbeats messages based on the timing provided by `tr181-conmon`.
+    - Updates the statistics and `tr181-conmon` status  
+    - Restarts the DHCP clients if needed.
 
-```
-cd existing_repo
-git remote add origin https://gitlab.com/prpl-foundation/components/core/plugins/tr181-conmon.git
-git branch -M main
-git push -uf origin main
-```
+### Workflow
 
-## Integrate with your tools
+ 1. **Network/DHCP Netmodel Notifications**
+    - Receives asynchronous updates for several flags and parameters from netmodel.
+    - If the interface and DHCP is up, an IP is set and a default route is avaible, the plugins will start monitoring the default route by sending ARP/NS heartbeats via the `mod-discoping` module.
 
-- [ ] [Set up project integrations](https://gitlab.com/prpl-foundation/components/core/plugins/tr181-conmon/-/settings/integrations)
+ 2. **Network Failure Detection**
+    - After that the configured number of failed ARP/NS messages is reached, the `mod-discoping` module restarts the DHCP client and updates the statistics and status.
 
-## Collaborate with your team
+ 3. **Configuration Updates**
+    - When the timeout configuration is changed via the datamodel, the plugin sends the necessary settings to the `mod-discoping` module.
 
-- [ ] [Invite team members and collaborators](https://docs.gitlab.com/ee/user/project/members/)
-- [ ] [Create a new merge request](https://docs.gitlab.com/ee/user/project/merge_requests/creating_merge_requests.html)
-- [ ] [Automatically close issues from merge requests](https://docs.gitlab.com/ee/user/project/issues/managing_issues.html#closing-issues-automatically)
-- [ ] [Enable merge request approvals](https://docs.gitlab.com/ee/user/project/merge_requests/approvals/)
-- [ ] [Set auto-merge](https://docs.gitlab.com/user/project/merge_requests/auto_merge/)
+### Features
 
-## Test and Deploy
+ 1. **WAN IPv4 Monitoring**
+    - Send ARP (Address Resolution Protocol) heartbeat every MainInterval seconds to the interface default route.
+    - If there is no response after ResponseTimeout, a new ARP message is sent every FailInterval seconds.
+    - If none attempt is successful after NumberOfRetries, the DHCPv4 client Enabled parameter is toggle to restart a new DORA cycle.
 
-Use the built-in continuous integration in GitLab.
+ 2. **WAN IPv6 Monitoring**
+    - Send NS (Neighbor Sollication) heartbeat every MainInterval seconds to the interface default route.
+    - If there is no response after ResponseTimeout, a new NS message is sent every FailInterval seconds.
+    - If none attempt is successful after NumberOfRetries, the DHCPv6 client Enabled parameter is toggle to restart a new DORA cycle.
 
-- [ ] [Get started with GitLab CI/CD](https://docs.gitlab.com/ee/ci/quick_start/)
-- [ ] [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/ee/user/application_security/sast/)
-- [ ] [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/ee/topics/autodevops/requirements.html)
-- [ ] [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/ee/user/clusters/agent/)
-- [ ] [Set up protected environments](https://docs.gitlab.com/ee/ci/environments/protected_environments.html)
+## Building, Installing, and Testing
 
-***
+### Docker Container
 
-# Editing this README
+You can install all the necessary tools for testing and developing on your local machine or use a pre-configured environment. A pre-configured environment is available as a Docker container.
 
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
+1. **Install Docker**:
 
-## Suggestions for a good README
+    Docker must be installed on your system. Here are some links that could help you:
 
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
+    - [Get Docker Engine - Community for Ubuntu](https://docs.docker.com/install/linux/docker-ce/ubuntu/)
+    - [Get Docker Engine - Community for Debian](https://docs.docker.com/install/linux/docker-ce/debian/)
+    - [Get Docker Engine - Community for Fedora](https://docs.docker.com/install/linux/docker-ce/fedora/)
+    - [Get Docker Engine - Community for CentOS](https://docs.docker.com/install/linux/docker-ce/centos/)
 
-## Name
-Choose a self-explaining name for your project.
+    Make sure your user ID is added to the Docker group:
 
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
+        sudo usermod -aG docker $USER
 
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
+2. **Fetch the Container Image**:
 
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
+    To get access to the pre-configured environment, pull the image and launch a container.
 
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
+    Pull the image:
 
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
+        docker pull registry.gitlab.com/soft.at.home/docker/oss-dbg:latest
 
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
+    Before launching the container, create a directory that will be shared between your local machine and the container.
 
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
+        mkdir -p ~/amx/libraries/
 
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
+    Launch the container:
 
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
+        docker run -ti -d \
+            --name oss-dbg \
+            --restart=always \
+            --cap-add=SYS_PTRACE \
+            --sysctl net.ipv6.conf.all.disable_ipv6=1 \
+            -e "USER=$USER" \
+            -e "UID=$(id -u)" \
+            -e "GID=$(id -g)" \
+            -v ~/amx:/home/$USER/amx \
+            registry.gitlab.com/soft.at.home/docker/oss-dbg:latest
 
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
+    The `-v` option bind mounts the local directory for the AMX project in the container, at the exact same place. The `-e` options create environment variables in the container. These variables are used to create a user name with the same user ID and group ID in the container as on your local host (user mapping).
 
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
+    You can open as many terminals/consoles as you like:
 
-## License
-For open source projects, say how it is licensed.
+        docker exec -ti --user $USER oss-dbg /bin/bash
 
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+### Building
+
+#### Prerequisites
+
+`tr1818-conmon` depends on the following libraries:
+
+ * amxrt
+ * libamxc
+ * libamxd
+ * libamxm
+ * libamxo
+ * libamxp
+ * libamxrt
+ * libdiscoping
+ * libnetmodel
+ * libsahtrace
+ * mod-dmext
+
+These libraries can be installed in the container:
+
+    sudo apt-get install libamxb libamxc libamxd libamxm libamxo libamxp mod-sahtrace sah-lib-sahtrace-dev libnetmodel libdiscoping mod-dmext
+
+### Testing
+
+#### Prerequisites
+
+No extra components are needed for testing `tr181-conmon`.
+
+#### Run tests
+
+You can run the tests by executing the following command:
+
+    ```bash
+    cd ~/amx/plugins/tr181-conmon/test
+    make
+    ```
+
+Or this command if you also want the coverage tests to run:
+
+    ```bash
+    cd ~/amx/plugins/tr181-conmon/tests
+    make run coverage
+    ```
+
+You can combine both commands:
+
+    ```bash
+    cd ~/amx/plugins/tr181-conmon
+    make test
+    ```
+
+#### Coverage reports
+
+The coverage target will generate coverage reports using [gcov](https://gcc.gnu.org/onlinedocs/gcc/Gcov.html) and [gcovr](https://gcovr.com/en/stable/guide.html).
+
+A summary for each C file is printed in your console after the tests are run. An HTML version of the coverage reports is also generated. These reports are available in the output directory of the compiler used. For example, when using native gcc, the output of `gcc -dumpmachine` is `x86_64-linux-gnu`, the HTML coverage reports can be found at `~/amx/plugins/tr181-conmon/output/x86_64-linux-gnu/coverage/report`.
+
+You can easily access the reports in your browser. In the container, start a python3 HTTP server in the background.
+
+    ```bash
+    cd ~/amx/
+    python3 -m http.server 8080 &
+    ```
+
+Use the following URL to access the reports:
+
+    ```bash
+    http://<IP ADDRESS OF YOUR CONTAINER>:8080/plugins/tr181-conmon/output/<MACHINE>/coverage/report
+    ```
+
+You can find the IP address of your container by using the `ip -br a` command in the container.
+
+Example:
+
+    ```bash
+    USER@<CID>:~/amx/plugins/tr181-conmon$ ip -br a
+    lo              UNKNOWN        127.0.0.1/8
+    eth0            UP             172.17.0.3/16
+    ```
+
+In this case, the IP address of the container is `172.17.0.3`. So the URL you should use is: `http://172.17.0.3:8080/plugins/tr181-conmon/output/x86_64-linux-gnu/coverage/report/`
+
+### Documentation
+
+#### Prerequisites
+
+To generate the documentation, [Doxygen](https://www.doxygen.nl) is required and already available in the container. In case you want to install this on your local machine:
+
+    ```bash
+    sudo apt-get install doxygen
+    ```
+
+#### Paths
+
+The documentation is split into two parts, starting from the repository path:
+
+    ```bash
+    cd ~/amx/plugins/tr181-conmon
+    ```
+
+Here, you can find:
+
+- `README.md`: This file is used on GitLab and is the main page for the Doxygen documentation.
+- `docs` directory: Contains the Doxygen settings, code examples, and additional pages used in Doxygen.
+
+The code itself is documented in the appropriate header and source files.
+
+#### Generate documentation
+
+To generate the documentation, Doxygen needs to be installed. Alternatively, `amxo-cg` and `amxo-xml-to` packages can be installed to generate the documentation. You can generate the documentation by executing the following command:
+
+    ```bash
+    cd ~/amx/plugins/tr181-conmon
+    make doc
+    ```
+
+The full documentation is available in the `output` directory. You can easily access the documentation in your browser. As described in the coverage reports section, you can start an HTTP server in the container.
+
+    ```bash
+    cd ~/amx/
+    python3 -m http.server 8080 &
+    ```
+
+Use the following URL to access the reports:
+
+    ```bash
+    http://<IP ADDRESS OF YOUR CONTAINER>:8080/plugins/tr181-conmon/output/html/index.html
+    ```
+
+You can find the IP address of your container by using the `ip -br a` command in the container.
+
+Example:
+
+    ```bash
+    USER@<CID>:~/amx/plugins/tr181-conmon$ ip -br a
+    lo              UNKNOWN        127.0.0.1/8
+    eth0            UP             172.17.0.3/16
+    ```
+
+In this case, the IP address of the container is `172.17.0.3`. So the URL you should use is: `http://172.17.0.3:8080/plugins/tr181-conmon/output/html/index.html`
+
+Alternatively, you can open the documentation via command:
+
+    ```bash
+    xdg-open tr181-conmon/output/html/index.html
+    ```

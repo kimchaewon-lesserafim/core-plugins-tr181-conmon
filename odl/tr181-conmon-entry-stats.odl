@@ -1,0 +1,33 @@
+%define {
+    select ConMon.Entry {
+        /**
+         * Error counters
+         * @version 1.0
+         */
+        %read-only object Stats {
+            /**
+             * Total amount of ARP/NS failures since last boot.
+             * @version 1.0
+             */
+            %read-only uint32 ARPNSTotalFail{
+                default 0;
+            }
+
+            /**
+             * Total amount of DHCP toggles since last boot.
+             * @version 1.0
+             */
+            %read-only uint32 TotalDHCPRestarts{
+                default 0;
+            }
+
+            /**
+             * Total of ARP/NS transmission packet failures since last boot.
+             * @version 1.0
+             */
+            %read-only uint32 ARPNSErrorsSent{
+                default 0;
+            }
+        }
+    }
+}

@@ -1,0 +1,140 @@
+name: tr181-conmon
+
+short_description: "Connection Monitor plugin"
+long_description: ""
+
+type: plugin
+category: other
+
+urls:
+  opensource: "https://gitlab.com/prpl-foundation/components/core/plugins/tr181-conmon"
+
+licenses:
+- name: "BSD-2-Clause-Patent"
+  holder: "SoftAtHome"
+
+configs:
+  CONFIG_SAH_AMX_TR181_CONMON:
+    super: True
+    default: y
+    type: bool
+    description: "Build TR-181 Connection Monitor plugin"
+  CONFIG_SAH_AMX_TR181_CONMON_RUN_AS_USER:
+    depends: CONFIG_SAH_AMX_TR181_CONMON
+    default: "tr181_app"
+    type: string
+    description: "User will be used for the tr181-conmon plugin"
+  CONFIG_SAH_AMX_TR181_CONMON_RUN_AS_GROUP:
+    depends: CONFIG_SAH_AMX_TR181_CONMON
+    default: "tr181_app"
+    type: string
+    description: "Group will be used for the tr181-conmon plugin"
+
+makefiles:
+  compile:
+    - directory: "src"
+    - directory: "mod-discoping/src"
+    - directory: "odl"
+  clean:
+    - directory: "src"
+    - directory: "mod-discoping/src"
+    - directory: "doc"
+    - directory: "test"
+    - directory: "odl"
+  doc:
+    - directory: "doc"
+      target: "doc"
+  test:
+    - directory: "mod-discoping/test"
+      target: "run"
+    - directory: "mod-discoping/test"
+      target: "coverage"
+    - directory: "test"
+      target: "run"
+    - directory: "test"
+      target: "coverage"
+
+artifacts:
+  - source: "output/$(MACHINE)/$(COMPONENT).so"
+    destination: "/usr/lib/amx/$(COMPONENT)/$(COMPONENT).so"
+    permissions: "0644"
+    version: False
+  - source: "output/$(MACHINE)/mod-discoping.so"
+    destination: "/usr/lib/amx/$(COMPONENT)/modules/mod-discoping.so"
+    permissions: "0644"
+    version: False
+
+  - source: "odl/tr181-conmon-entry-stats.odl"
+    destination: /etc/amx/$(COMPONENT)/tr181-conmon-entry-stats.odl
+    permissions: "0644"
+  - source: "odl/tr181-conmon-entry.odl"
+    destination: /etc/amx/$(COMPONENT)/tr181-conmon-entry.odl
+    permissions: "0644"
+  - source: "odl/tr181-conmon.odl"
+    destination: /etc/amx/$(COMPONENT)/tr181-conmon.odl
+    permissions: "0644"
+  - source: "odl/tr181-conmon_definition.odl"
+    destination: /etc/amx/$(COMPONENT)/tr181-conmon_definition.odl
+    permissions: "0644"
+  - source: "odl/$(COMPONENT)_mapping.odl"
+    destination: "/etc/amx/tr181-device/extensions/01_device-conmon_mapping.odl"
+    permissions: "0644"
+  - source: "odl/$(COMPONENT)_caps.odl"
+    destination: "/etc/amx/$(COMPONENT)/$(COMPONENT)_caps.odl"
+    permissions: "0644"
+  - source: "odl/defaults.d/*.odl"
+    destination: "/etc/amx/$(COMPONENT)/defaults.d/"
+    permissions: "0644"
+
+  - source: "$(BINDIR)/amxrt"
+    destination: "$(BINDIR)/$(COMPONENT)"
+    symbolic: "True"
+
+  - source: "scripts/$(COMPONENT).sh"
+    destination: "$(INITDIR)/$(COMPONENT)"
+    permissions: "0755"
+    procmon: True
+    debug:
+      order: 24
+    init:
+      start: 24
+      stop: 78
+    backup:
+      order: 24
+
+dependencies:
+  compile:
+  - name: "libamxc"
+    min: "*"
+  - name: "libamxp"
+    min: "*"
+  - name: "libamxd"
+    min: "*"
+  - name: "libamxo"
+    min: "*"
+  - name: "libamxm"
+    min: "*"
+  - name: "libamxrt"
+    min: "*"
+  - name: "libsahtrace"
+    min: "*"
+  - name: "libnetmodel"
+    min: "*"
+  - name: "libdiscoping"
+    min: "*"
+  runtime:
+  - name: "libamxc"
+  - name: "libamxp"
+  - name: "libamxd"
+  - name: "libamxo"
+  - name: "libamxm"
+  - name: "amxrt"
+  - name: "libsahtrace"
+  - name: "mod-dmext"
+  - name: "libnetmodel"
+  - name: "libdiscoping"
+
+doc:
+  parser: "amx"
+  odl:
+    - "odl/tr181-conmon_definition.odl"

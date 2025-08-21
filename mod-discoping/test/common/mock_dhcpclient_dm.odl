@@ -1,0 +1,46 @@
+object DHCPv4Client {
+    object Client[] {
+        %unique %key string Alias;
+        bool Enable;
+        string Name;
+        string Interface;
+        int32 Index;
+    }
+}
+
+%populate {
+    object DHCPv4Client.Client {
+        instance add("wan") {
+            parameter Enable = true;
+            parameter Name="wan";
+            parameter Interface="Device.IP.Interface.2";
+            parameter Index=1;
+        }
+    }
+}
+
+object DHCPv6Client {
+    object Client[] {
+        %unique %key string Alias;
+        bool Enable;
+        string Name;
+        string Interface;
+        int32 Index;
+    }
+}
+
+%populate {
+    object DHCPv6Client.Client {
+        instance add("wan6") {
+            parameter Enable = true;
+            parameter Name="wan6";
+            parameter Interface="Device.IP.Interface.2";
+            parameter Index=1;
+        }
+    }
+}
+
+%populate {
+    on event "dm:object-changed" call mock_dhcp_client_enable_count_toggles
+        filter 'path matches "^DHCPv[46]Client\.Client\.[0-9]+\.$" && contains("parameters.Enable")';
+}
